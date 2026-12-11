@@ -6,19 +6,23 @@ I've got a mini PC with an AMD Ryzen AI Max+ 395 and 128 GB of unified memory, a
 
 **Update, October 27, 2026:** I switched the machine to performance mode, tested IQ3_S alongside IQ2_XS, and tried Pi Coding Agent against OpenCode. Generation speeds almost doubled, the larger models became much more practical, and my original conclusion about memory bandwidth needed revisiting.
 
-**Update, October 31, 2026:** Then I tried **Kyojin EXL3. Qwen3.8** finished a deep architecture review and its self-audit in **12m50s**, tied my best score, and made the earlier waiting-time complaints a little embarrassing. On a 17,500 SEK mini PC.
+**Update, October 31, 2026:** Then I tried Kyojin EXL3. Qwen3.8 finished a deep architecture review and its self-audit in **12m50s**, tied my best score, and made the earlier waiting-time complaints a little embarrassing. On a 17,500 SEK mini PC.
+
+**Update, December 11, 2026:** Qwen4-35B-A3B just scored **20/24** in the same architecture-review and self-audit workflow. Apparently, the small model has been doing its homework. Kyojin Qwen3.8 still wins on speed and score, though.
+
+**Spoiler alert:** Being able to run 181B-class models locally does help. And apparently, so does turning off low-power mode ;-)
 
 ## TL;DR
 
 1. **Small-active MoE + MTP remains the speed sweet spot.** Qwen3.6-35B-A3B-MTP reaches \~81 tok/s on short prompts, handles tools and images, supports 256K context, and fixes bounded bugs in about a minute. Its performance-mode agent median is **63.1 tok/s**.
 
-2. **Bigger models deliver better architectural judgment.** Qwen3.8 Flash-Next IQ2_XS originally scored **20/24 in 57m32s** on a deep review and self-audit, versus Qwen3.6 medium's **14/24 in 29m52s**. New performance-mode tests scored **19/24** with both IQ2_XS and IQ3_S in OpenCode Build, and **20/24** with IQ3_S in Pi. Then **Qwen3.8 on Kyojin EXL3 + OpenCode Build** matched that top **21/24 in just 12m50s**. For comparison, free cloud **DeepSeek V4.1 Flash scored 20/24 in 18m57s**.
+2. **Bigger models helped — until the small ones caught up.** Qwen3.8 Flash-Next IQ2_XS originally scored **20/24 in 57m32s** on a deep review and self-audit, versus Qwen3.6 medium's **14/24 in 29m52s**. New performance-mode tests scored **19/24** with both IQ2_XS and IQ3_S in OpenCode Build, and **20/24** with IQ3_S in Pi. Then **Qwen3.8 on Kyojin EXL3 + OpenCode Build** matched that top **21/24 in just 12m50s**. For comparison, free cloud **DeepSeek V4.1 Flash scored 20/24 in 18m57s**. December’s **Qwen4-35B-A3B Q8 MTP also scored 20/24**, albeit in 64m03s of combined run time under power saving.
 
 3. **Performance mode changes the experience.** Qwen3.8 IQ2_XS's observed agent-generation median increased from **15.5 to 31.2 tok/s**. That isn't a controlled power-mode-only comparison, but it makes my earlier performance conclusions look decidedly pessimistic.
 
-4. **Memory bandwidth matters, but isn't the whole story.** 128 GB determines which models fit. Effective bandwidth, GPU clocks, power limits and inference efficiency (such as GPU kernels developed specifically for the hardware like Kyojin) influence how fast they run. The same 256 GB/s memory bus delivered very different observed speeds.
+4. **Memory bandwidth matters, but isn't the whole story.** 128 GB determines which models fit. Effective bandwidth, GPU clocks, power limits and inference efficiency influence how fast they run. The same nominal 256 GB/s memory bus delivered very different observed speeds.
 
-5. **More quantization precision doesn't guarantee better results.** IQ3_S consumes substantially more memory than IQ2_XS, but both scored 19/24 in the new OpenCode Build tests; IQ2_XS later reached 21/24 with OpenCode Plan.
+5. **More quantization precision doesn't guarantee better results.** IQ3_S consumes substantially more memory than IQ2_XS, but both scored 19/24 in the new OpenCode Build tests; IQ2_XS later reached 21/24 with Plan.
 
 6. **Context helps agents finish; it doesn't guarantee good judgment.** Raising Qwen3.6 to 256K avoided compaction. Serena improved navigation. Neither eliminated questionable architectural conclusions. The best improvement came from using a stronger model and asking it to audit its own work.
 
@@ -31,12 +35,12 @@ I've got a mini PC with an AMD Ryzen AI Max+ 395 and 128 GB of unified memory, a
 | Memory          | 128 GB LPDDR5X-8000, 256-bit, 256 GB/s theoretical                                       |
 | OS              | Ubuntu 26.04, kernel 7.0                                                                     |
 | GPU memory      | 512 MB BIOS VRAM carve-out; approximately 116 GiB of shared GPU memory (GTT)                 |
-| Inference       | Lemonade → llama.cpp ROCm/Vulkan; FastFlowLM on NPU                                          |
+| Inference       | Lemonade → llama.cpp ROCm/Vulkan; Kyojin EXL3; FastFlowLM on NPU                                          |
 | Agents          | OpenCode 2, Pi Coding Agent, Aider, Hermes Agent                                     |
 | Navigation      | Serena and GitNexus (MCP)                                                                    |
 | Test repository | Django + React application, 74 MB of source and 2,863 tracked files in the original snapshot |
 
-The original B+C experiments used **low-power mode and OpenCode Build**. Later tests used **performance mode**, OpenCode 2.2.0 (Build or Plan) or Pi, and a development branch with ongoing changes. The newest runs also switched inference to **Kyojin EXL3**.
+The original B+C experiments used **low-power mode and OpenCode Build**. Later tests used **performance mode**, OpenCode 2.2.0 (Build or Plan) or Pi, and a development branch with ongoing changes. The late-October runs also tried **Kyojin EXL3**. The December Qwen4 retest returned to Lemonade and power-saving mode, on a newer revision of the same repository.
 
 Those are different experimental conditions, not a clean before-and-after benchmark.
 
@@ -338,12 +342,12 @@ So what about quality?
 
 | Model / agent           |         B |         C | Total time |     Score |
 | ----------------------- | --------: | --------: | ---------: | --------: |
-| IQ3_S · OpenCode 2.2.0 Build |     11:51 |     12:53 |  24:44 |     19/24 |
-| IQ2_XS · OpenCode 2.2.0 Build |     16:36 |     18:52 |  35:28 |     19/24 |
+| IQ3_S · OpenCode 2.2.0 Build |     11:51 |     12:53 |  **24:44** |     19/24 |
+| IQ2_XS · OpenCode 2.2.0 Build |     16:36 |     18:52 |  **35:28** |     19/24 |
 | IQ3_S · Pi              | Completed | Completed | Not logged |     20/24 |
-| IQ2_XS MTP · OpenCode Plan | 19:29 | 20:47 | 40:16 | **21/24** |
+| IQ2_XS MTP · OpenCode Plan | 19:29 | 20:47 | **40:16** | **21/24** |
 | **Kyojin EXL3 Qwen3.8 · Build** | **6:33** | **6:17** | **12:50** | **21/24** |
-| Kyojin EXL3 Qwen3.8 · Plan | 7:06 | 6:12 | 13:18 | 20/24 |
+| Kyojin EXL3 Qwen3.8 · Plan | 7:06 | 6:12 | **13:18** | 20/24 |
 | DeepSeek V4.1 Flash Free · cloud | 9:46 | 9:11 | **18:57** | 20/24 |
 | Kyojin EXL3 GLM-5.3 Flash · Build | interrupted | 28:00* | not comparable | 20/24 |
 
@@ -363,21 +367,25 @@ The **OpenCode Plan + IQ2_XS MTP** run scored **10/12 on B in 19:29** and **11/1
 
 The self-audit earned **11/12** under the rubric above, which rewards checking evidence and counterevidence, correcting conclusions and revising recommendations. That is what makes the result particularly encouraging. Plan looked promising, but the later Kyojin comparison did not show an advantage over Build.
 
-## Kyojin EXL3: well, that changes things
+### Kyojin EXL3: well, that changes things
 
 **Qwen3.8 Flash-Next + OpenCode Build hit 21/24 in 12m50s**, tying the best quality score but taking less than a third of the earlier IQ2_XS Plan run. Test B alone took **6m33s** — almost as fast as the **~6-minute cloud frontier-model B test** that once looked out of reach. Kyojin Plan scored 20/24 in 13m18s, so Plan wasn't the magic ingredient.
 
-Short prompts reached **around 70 tok/s** in separate tests. During real agent work, OpenCode showed **39.1 tok/s for Build B** (120,851 tokens of context by the end) and **47.0 tok/s for C**; Plan B showed **43.8 tok/s** (89,338 tokens of context). That's roughly **40–48 tok/s with substantial context**, not a tiny benchmark prompt. The model offers up to **1M context**, which would easily fit in the 30GB available RAM after the model was loaded, though these runs used **256K**.
+Short prompts reached **around 70 tok/s** in separate tests. During real agent work, OpenCode showed **39.1 tok/s for Build B** (120,851 tokens of context by the end) and **47.0 tok/s for C**; Plan B showed **43.8 tok/s** (89,338 tokens of context). That's roughly **40–48 tok/s with substantial context**, not a tiny benchmark prompt. The model offers up to **1M context**, though these runs used **256K**, not a tested million-token session.
 
 And the free cloud **DeepSeek V4.1 Flash**? **20/24 in 18m57s** — about **48% longer** for one point less. Single runs, different backends and tools, and subjective scores, of course. Still: my local mini PC seems to have missed the memo about needing a data centre.
 
-### Bigger isn't always better
+### Pi Coding Agent
 
-For perspective, I also ran **GLM-5.3 Flash (320B)** locally using Kyojin. It scored a respectable **20/24**, and averaged some 30 tokens/second on large context agent work, but couldn't beat Qwen3.8's **21/24**. Its run was interrupted by memory pressure (was still running Edge, VS Code, ChatGPT client and some other apps) and required compaction and reloading, so I'm leaving the timing comparison out.
+A LinkedIn commenter suggested trying Pi with IQ3_S.
 
-Then there's **DeepSeek V4.1 Flash**, with roughly **748B parameters including its Engram memory**. The free cloud version scored **20/24 in 18m57s**, versus **21/24 in 12m50s** for Qwen3.8 on my mini PC.
+Its first B+C run scored **20/24**.
 
-Apparently, nobody told the 181B model it was supposed to lose to the bigger kids.
+Pi took a somewhat different approach from OpenCode, explored more of the legacy architecture and identified a plausible bug in an older workflow (9/12).
+
+Its self-audit then corrected several of its own assumptions and reconsidered recommendations that could break existing functionality (11/12).
+
+**One point does not make Pi the winner**, especially when the agents followed different execution flows. But it performed well enough to deserve more systematic testing.
 
 ### Why self-auditing matters
 
@@ -387,19 +395,45 @@ Some original recommendations would have removed data still required by deployed
 
 The self-audit often caught those mistakes.
 
-## What I'd use today
+A convincing architecture review is useful. A review that can survive a serious attempt to disprove it is much more valuable.
 
-**For quick coding tasks:** I used to lean toward Qwen3.6-35B-A3B-MTP with llama.cpp ROCm as it is fast, handles tools well, and has enough context for most normal work. Just that **Kyojin EXL3 Qwen 3.8** is almost as fast, newer and better, 4 times the context, and gets a much better score in my tests. Plus it still leaves a comfortable 30GB RAM for other apps.
+## 8. Qwen4: the small model grows up
 
-**For deep architecture reviews:** Qwen3.8 on **Kyojin EXL3 + OpenCode Build** is my new first choice.
+On December 10–11 I tried **Qwen4-35B-A3B Q8 MTP** through Lemonade and OpenCode Build. I used High thinking (the available options were Light, High and Extra High) and power-saving mode.
 
-**For reliability:** Ask for counterevidence, and check consequential recommendations before implementing them. Local models aren't there yet, not even 320B models.
+| Test | Time | Reported tok/s | Score |
+| ---- | ---: | -------------: | ----: |
+| B — architecture review | 33:02 | 26.2 | 9/12 |
+| C — self-audit | 31:01 | 35.8 | 11/12 |
+| **B+C** | **64:03*** | — | **20/24** |
 
-**For performance:** Use performance mode when speed matters. The improvement in my new measurements was much larger than expected. Also use Kyojin, as it matters as much as performance mode vs quiet mode. 
+*Sum of the reported run times, not one uninterrupted session: the computer crashed between B and C, so C started in a fresh session (its model profile was also labelled “4 parallel”). C ended at 125,466 context tokens, 48% of the 256K window. The repository had evolved since October.*
+
+The impressive part wasn't speed. The self-audit caught its own proposal to delete a still-used workflow module, found deliberate bookkeeping-retention rules behind supposedly dead models, and programmatically disproved its own example of localized-route drift. That's the sort of judgment I wanted from the old 35B model.
+
+Qwen3.6 at High thinking had scored **10/24**; Medium reached **14/24**. Qwen4's **20/24** is a rather encouraging result, even if the newer model, higher weight precision and changed codebase make it an uncontrolled comparison.
+
+### Bigger isn't always better
+
+GLM-5.3 Flash (320B) also scored **20/24** locally, with timing excluded because of memory pressure, compaction and reloading. The much larger cloud DeepSeek V4.1 Flash (roughly 748B including Engram memory) scored **20/24**, too. And the 181B Qwen3.8 still holds my joint-best **21/24**, in just 12m50s with Kyojin.
+
+Apparently, the 35B model didn't get the memo about the weight classes. Parameter counts aren't directly comparable across architectures, and one subjective test doesn't establish equal general ability. But measuring what the agent actually gets done beats counting billions.
+
+## What I'd do today
+
+**For quick coding tasks:** Qwen3.6-35B-A3B-MTP with llama.cpp ROCm is still my measured speed baseline. Qwen4 Q8 MTP is a promising new daily-driver candidate; next on my list is Light thinking in performance mode.
+
+**For deep architecture reviews:** Qwen3.8 on **Kyojin EXL3 + OpenCode Build** is my new first choice. IQ2_XS on llama.cpp remains a useful alternative with more established measurements.
+
+**For agents:** OpenCode Build now has my fastest top-scoring result; Plan and Pi remain worth testing, but neither won this round.
+
+**For reliability:** Ask for counterevidence, and check consequential recommendations before implementing them. Local models at this size aren't there yet.
+
+**For performance:** Use performance mode when speed matters. The improvement in my new measurements was much larger than expected.
 
 **For configuration:** Avoid assuming that more manual llama.cpp flags are better. Keep track of what actually changed between runs. I also recommend a sufficiently large agent output limit — I used 32K — because thinking and compaction can exhaust small output budgets.
 
-**For parallelism:** Prefer serial subagents, or at most 2 or 3 parallell agents, on this machine when contexts are long. Multiple agents compete for the same shared resources.
+**For parallelism:** Prefer serial subagents on this machine when contexts are long. Multiple agents compete for the same shared resources.
 
 ## Final thoughts
 
@@ -407,7 +441,7 @@ For 17,500 SEK, this computer can run models that simply wouldn't fit on most co
 
 Qwen3.6 is fast enough for everyday coding. And with Kyojin EXL3, Qwen3.8 can now deliver a **frontier-like B-test runtime** and my **joint-best B+C score**, while keeping the entire agent local. Its conclusions still need checking.
 
-The new tests changed two of my assumptions — and then Kyojin changed a third.
+The new tests changed two of my assumptions — and then Kyojin changed a third. Qwen4 adds another twist: good architectural judgment no longer seems to require quite so many billions of parameters in these tests.
 
 First, **large local models don't have to be quite as slow as my original low-power measurements suggested**.
 
