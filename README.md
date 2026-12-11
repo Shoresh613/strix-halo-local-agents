@@ -406,7 +406,6 @@ On December 10–11 I tried **Qwen4-35B-A3B Q8 MTP** through Lemonade and OpenCo
 | High | 33:02 / 26.2 | 31:01 / 35.8 | 64:03* | 9 + 11 = **20/24** |
 | Light | 24:55 / 21.1 | 33:51 / 23.4 | 58:46 | 9 + 11 = **20/24** |
 
-*High: the computer crashed between B and C, so C started in a fresh session (its model profile was labelled “4 parallel”) and ended at 125,466 context tokens (48%). Light: 1M aggregate context across four slots (256K each); the main agent independently used two subagents in B and reached 174,313 tokens after B and 223,984 after C (85%). The repository had evolved since October and even changed revision during the second audit.*
 
 Same score with Light and High. The second run was about 8% shorter overall despite lower reported generation rates. Not a controlled thinking-level or parallelism comparison, but apparently more thinking isn't always the answer.
 
