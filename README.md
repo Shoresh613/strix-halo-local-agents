@@ -8,7 +8,7 @@ I've got a mini PC with an AMD Ryzen AI Max+ 395 and 128 GB of unified memory, a
 
 **Update, October 31, 2026:** Then I tried Kyojin EXL3. Qwen3.8 finished a deep architecture review and its self-audit in **12m50s**, tied my best score, and made the earlier waiting-time complaints a little embarrassing. On a 17,500 SEK mini PC.
 
-**Update, December 11, 2026:** Qwen4-35B-A3B just scored **20/24 twice**, with both High and Light thinking, in the same architecture-review and self-audit workflow. Apparently, the small model has been doing its homework. Kyojin Qwen3.8 still wins on speed and score, though.
+**Update, December 11, 2026:** Qwen4-35B-A3B just scored **20/24 twice**, with both High and Low thinking, in the same architecture-review and self-audit workflow. Apparently, the small model has been doing its homework. Kyojin Qwen3.8 still wins on speed and score, though.
 
 **Spoiler alert:** Being able to run 181B-class models locally does help. And apparently, so does turning off low-power mode ;-)
 
@@ -16,7 +16,7 @@ I've got a mini PC with an AMD Ryzen AI Max+ 395 and 128 GB of unified memory, a
 
 1. **Small-active MoE + MTP remains the speed sweet spot.** Qwen3.6-35B-A3B-MTP reaches \~81 tok/s on short prompts, handles tools and images, supports 256K context, and fixes bounded bugs in about a minute. Its performance-mode agent median is **63.1 tok/s**.
 
-2. **Bigger models helped — until the small ones caught up.** Qwen3.8 Flash-Next IQ2_XS originally scored **20/24 in 57m32s** on a deep review and self-audit, versus Qwen3.6 medium's **14/24 in 29m52s**. New performance-mode tests scored **19/24** with both IQ2_XS and IQ3_S in OpenCode Build, and **20/24** with IQ3_S in Pi. Then **Qwen3.8 on Kyojin EXL3 + OpenCode Build** matched that top **21/24 in just 12m50s**. For comparison, free cloud **DeepSeek V4.1 Flash scored 20/24 in 18m57s**. December’s **Qwen4-35B-A3B Q8 MTP scored 20/24 twice**, with High and Light thinking, in 64m03s and 58m46s of combined run time under power saving.
+2. **Bigger models helped — until the small ones caught up.** Qwen3.8 Flash-Next IQ2_XS originally scored **20/24 in 57m32s** on a deep review and self-audit, versus Qwen3.6 medium's **14/24 in 29m52s**. New performance-mode tests scored **19/24** with both IQ2_XS and IQ3_S in OpenCode Build, and **20/24** with IQ3_S in Pi. Then **Qwen3.8 on Kyojin EXL3 + OpenCode Build** matched that top **21/24 in just 12m50s**. For comparison, free cloud **DeepSeek V4.1 Flash scored 20/24 in 18m57s**. December’s **Qwen4-35B-A3B Q8 MTP scored 20/24 twice**, with High and Low thinking, in 64m03s and 58m46s of combined run time under power saving.
 
 3. **Performance mode changes the experience.** Qwen3.8 IQ2_XS's observed agent-generation median increased from **15.5 to 31.2 tok/s**. That isn't a controlled power-mode-only comparison, but it makes my earlier performance conclusions look decidedly pessimistic.
 
@@ -399,15 +399,15 @@ A convincing architecture review is useful. A review that can survive a serious 
 
 ## 8. Qwen4: the small model grows up
 
-On December 10–11 I tried **Qwen4-35B-A3B Q8 MTP** through Lemonade and OpenCode Build, first with High thinking and then with Light (the available options were Light, High and Extra High). Both runs used power-saving mode.
+On December 10–11 I tried **Qwen4-35B-A3B Q8 MTP** through Lemonade and OpenCode Build, first with High thinking and then with Low (the available options were Low, High and Extra High). Both runs used power-saving mode.
 
 | Thinking | B time / tok/s | C time / tok/s | Combined time | B + C score |
 | -------- | -------------: | -------------: | ------------: | ----------: |
 | High | 33:02 / 26.2 | 31:01 / 35.8 | 64:03* | 9 + 11 = **20/24** |
-| Light | 24:55 / 21.1 | 33:51 / 23.4 | 58:46 | 9 + 11 = **20/24** |
+| Low | 24:55 / 21.1 | 33:51 / 23.4 | 58:46 | 9 + 11 = **20/24** |
 
 
-Same score with Light and High. The second run was about 8% shorter overall despite lower reported generation rates. Not a controlled thinking-level or parallelism comparison, but apparently more thinking isn't always the answer.
+Same score with Low and High. The second run was about 8% shorter overall despite lower reported generation rates. Not a controlled thinking-level or parallelism comparison, but apparently more thinking isn't always the answer.
 
 The impressive part wasn't speed. The self-audit caught its own proposal to delete a still-used workflow module, found deliberate bookkeeping-retention rules behind supposedly dead models, and programmatically disproved its own example of localized-route drift. That's the sort of judgment I wanted from the old 35B model.
 
@@ -421,7 +421,7 @@ Apparently, the 35B model didn't get the memo about the weight classes. Paramete
 
 ## What I'd do today
 
-**For quick coding tasks:** Qwen3.6-35B-A3B-MTP with llama.cpp ROCm is still my measured speed baseline. Qwen4 Q8 MTP is a promising new daily-driver candidate; Light matched High in these reviews, and next on my list is testing it in performance mode.
+**For quick coding tasks:** Qwen3.6-35B-A3B-MTP with llama.cpp ROCm is still my measured speed baseline. Qwen4 Q8 MTP is a promising new daily-driver candidate; Low matched High in these reviews, and next on my list is testing it in performance mode.
 
 **For deep architecture reviews:** Qwen3.8 on **Kyojin EXL3 + OpenCode Build** is my new first choice. IQ2_XS on llama.cpp remains a useful alternative with more established measurements.
 
